@@ -48,6 +48,20 @@ class StatsTests(unittest.TestCase):
         self.assertLess(stats.one_sided_p(x), 0.001)
 
 
+    def test_p_value_close_to_normal_for_normal_returns(self):
+        rng = random.Random(8)
+        x = [rng.gauss(0.0008, 0.01) for _ in range(2000)]
+        naive = 1 - stats._N.cdf(stats.pp_sharpe(x) * math.sqrt(len(x)))
+        self.assertAlmostEqual(stats.one_sided_p(x), naive, delta=0.02)
+
+    def test_negative_skew_is_less_significant_than_normal_approximation(self):
+        # small frequent gains, rare large losses: the normal approximation overstates confidence
+        rng = random.Random(9)
+        x = [(-0.08 if rng.random() < 0.02 else 0.003) + rng.gauss(0, 0.001) for _ in range(1500)]
+        naive = 1 - stats._N.cdf(stats.pp_sharpe(x) * math.sqrt(len(x)))
+        self.assertGreater(stats.one_sided_p(x), naive)
+
+
 class CoreTests(unittest.TestCase):
     def setUp(self):
         self.dir = tempfile.TemporaryDirectory()

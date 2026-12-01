@@ -77,7 +77,16 @@ def deflated_sharpe(x, trial_pp_sharpes, n_trials):
 
 
 def one_sided_p(x):
-    """One-sided p-value for 'mean return > 0' using the normal approximation of the Sharpe ratio."""
-    if len(x) < 3:
+    """One-sided p-value for 'true Sharpe > 0' (1 - Probabilistic Sharpe Ratio).
+
+    The standard error of the Sharpe ratio accounts for skewness and kurtosis (Mertens 2002), so a strategy that wins
+    small and often but loses big and rarely is not judged as if its returns were normal.
+    """
+    t = len(x)
+    if t < 3:
         return 1.0
-    return 1.0 - _N.cdf(pp_sharpe(x) * math.sqrt(len(x)))
+    sr = pp_sharpe(x)
+    skew, kurt = skew_kurt(x)
+    var = (1 - skew * sr + (kurt - 1) / 4.0 * sr * sr) / (t - 1)
+    se = math.sqrt(max(var, 1e-18))
+    return 1.0 - _N.cdf(sr / se)

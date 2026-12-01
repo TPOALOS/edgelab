@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.1.0
+
+- Fix: values written as percentages (`0.1%`) were read a hundred times too large.
+- Rows must run oldest to newest: a `date`/`datetime`/`timestamp`/`time` column (or `--date-col`) is checked, because a file sorted newest first silently made the oldest data the holdout.
+- The holdout p-value now adjusts for skewness and fat tails (Probabilistic Sharpe Ratio), like the deflated Sharpe already did.
+- "Check your data" warnings for constant returns, zero turnover in every row and 100%+ single-period returns; constant returns can never be SUPPORTED.
+- `--extra-trials`, `--cost-bps` and `--periods-per-year` reject impossible values with a clear message.
+
 ## 1.0.0
 
 First release.

@@ -53,12 +53,15 @@ threshold all move against you, which is the point. Re-running the *same* name, 
 
 ```bash
 python3 -m edgelab run FILE --name NAME [--turnover-col C] [--bench-col C] [--split 0.7] [--cost-bps 5]
-                        [--periods-per-year 252] [--extra-trials N] [--ledger edgelab.jsonl] [--no-log] [--format json]
+                        [--periods-per-year 252] [--extra-trials N] [--date-col C] [--ledger edgelab.jsonl] [--no-log] [--format json]
 python3 -m edgelab ledger [--ledger edgelab.jsonl] [--format json]
 ```
 
 - `--extra-trials N`: variants you tried in a notebook and never recorded. Be honest here; this is the knob people forget.
 - `--no-log`: evaluate without recording (a dry run still counts itself in the numbers it prints).
+- `--date-col C`: the holdout is the end of the file, so rows must run oldest to newest. A column called `date`, `datetime`,
+  `timestamp` or `time` is checked automatically; a file in the wrong order, or with repeated dates, is refused.
+- Values may be fractions (`0.001`) or percentages (`0.1%`).
 - Exit code `0` = SUPPORTED, `1` = NOT PROVEN, `2` = bad input, so it can gate a CI job.
 
 ## How it decides
@@ -66,7 +69,7 @@ python3 -m edgelab ledger [--ledger edgelab.jsonl] [--format json]
 | Check | Rule |
 | --- | --- |
 | Deflated dev Sharpe | Bailey & Lopez de Prado deflated Sharpe on the dev segment, with N = recorded trials on this data + extra trials, luck level from the spread of recorded trial Sharpes; needs >= 95% |
-| Holdout significance | one-sided p-value of the holdout net Sharpe <= 0.05 / (number of distinct strategies that have looked at this holdout) |
+| Holdout significance | one-sided p-value of the holdout net Sharpe (Probabilistic Sharpe Ratio, adjusted for skewness and fat tails) <= 0.05 / (number of distinct strategies that have looked at this holdout) |
 | Holdout retention | holdout net Sharpe >= 50% of dev net Sharpe (dev must be positive) |
 | Buy-and-hold | holdout net Sharpe above the benchmark's (skipped without `--bench-col`) |
 | Cost stress | closed-form breakeven cost (mean return / mean turnover) >= 2x the assumed cost (skipped without `--turnover-col`) |
@@ -76,7 +79,8 @@ Net return = gross return - turnover x cost. A trial is identified by (name, dat
 ## Limits
 
 - SUPPORTED means these tests did not reject the edge, not that it will keep working.
-- The normal approximation for Sharpe p-values assumes roughly independent returns; autocorrelated returns make it optimistic.
+- Sharpe p-values account for skewness and fat tails but still assume roughly independent returns; autocorrelated returns make them optimistic.
+- Data that cannot be right (constant returns, zero turnover everywhere, 100%+ moves in one period) is flagged under "Check your data".
 - The ledger is a file you control. It cannot know about variants you never record; `--extra-trials` is on the honour system.
 - Not financial advice.
 

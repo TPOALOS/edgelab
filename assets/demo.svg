@@ -17,7 +17,7 @@
 <text x="18" y="238"><tspan fill="#e6edf3">  [</tspan><tspan fill="#ff7b72">FAIL</tspan><tspan fill="#e6edf3">] Dev Sharpe survives the number of trials (deflated &gt;= 95%)</tspan></text>
 <text x="18" y="257"><tspan fill="#e6edf3">         DSR 13.8% over 1 trial(s), luck level Sharpe 0.00</tspan></text>
 <text x="18" y="276"><tspan fill="#e6edf3">  [</tspan><tspan fill="#ff7b72">FAIL</tspan><tspan fill="#e6edf3">] Holdout is significant after 1 look(s) at it</tspan></text>
-<text x="18" y="295"><tspan fill="#e6edf3">         one-sided p = 0.2631, needs &lt;= 0.0500</tspan></text>
+<text x="18" y="295"><tspan fill="#e6edf3">         one-sided p = 0.2636, needs &lt;= 0.0500</tspan></text>
 <text x="18" y="314"><tspan fill="#e6edf3">  [</tspan><tspan fill="#ff7b72">FAIL</tspan><tspan fill="#e6edf3">] Holdout keeps &gt;= 50% of the dev Sharpe</tspan></text>
 <text x="18" y="333"><tspan fill="#e6edf3">         dev Sharpe is not positive (-0.53)</tspan></text>
 <text x="18" y="352"><tspan fill="#e6edf3">  [</tspan><tspan fill="#7ee787">PASS</tspan><tspan fill="#e6edf3">] Holdout beats buy-and-hold</tspan></text>

@@ -59,6 +59,10 @@ def render(rep):
         out.append("  [%s] %s" % (mark, c["name"]))
         out.append("         %s" % c["detail"])
     out.append("")
+    if rep.get("warnings"):
+        out.append("Check your data:")
+        out.extend("  ! %s" % w for w in rep["warnings"])
+        out.append("")
     out.append("Verdict: %s" % rep["verdict"])
     if rep["verdict"] == "SUPPORTED":
         out.append("  The edge survived these checks. That is not proof; it only means these tests did not reject it.")

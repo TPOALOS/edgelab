@@ -185,8 +185,19 @@ def evaluate(series, *, name, data_sha, ret_col, turnover_col, bench_col, split,
         be = "never (no turnover)" if math.isinf(breakeven) else "%.1f bps" % breakeven
         checks.append(("Edge survives 2x the assumed cost", ok, "breakeven cost %s vs assumed %.1f bps" % (be, cost_bps)))
 
+    warnings = []
+    constant = False
+    for label, seg in (("dev", dev_gross), ("holdout", hold_gross)):
+        if stats.stdev(seg) < 1e-15:
+            constant = True
+            warnings.append("every %s return is %g: is --ret-col the right column? A Sharpe ratio is meaningless here." % (label, seg[0]))
+    if turn is not None and all(t == 0 for t in turn):
+        warnings.append("turnover is zero in every row, so costs never apply; check --turnover-col.")
+    if any(abs(r) >= 1.0 for r in ret):
+        warnings.append("some returns are 100% or more in one period; are they percentages written without a % sign?")
+
     failed = [c for c in checks if c[1] is False]
-    verdict = "SUPPORTED" if not failed else "NOT PROVEN"
+    verdict = "SUPPORTED" if not failed and not constant else "NOT PROVEN"
     return {
         "name": name, "n": n, "n_dev": k, "n_holdout": n - k, "split": split, "cost_bps": cost_bps,
         "ppy": ppy,
@@ -197,5 +208,6 @@ def evaluate(series, *, name, data_sha, ret_col, turnover_col, bench_col, split,
         "trials_tracked": tracked, "trials_extra": max(0, extra_trials), "trials_total": n_trials,
         "holdout_looks": looks, "dsr": dsr, "holdout_p": p_hold,
         "checks": [{"name": c[0], "passed": c[1], "detail": c[2]} for c in checks],
+        "warnings": warnings,
         "verdict": verdict, "is_new_trial": is_new, "_entry": entry,
     }

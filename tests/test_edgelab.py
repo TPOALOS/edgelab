@@ -191,6 +191,29 @@ class CoreTests(unittest.TestCase):
         self.assertIn("is not a date", err)
         self.assertEqual(run_cli(["run", self.csv, "--name", "a", "--ledger", self.led, "--no-log", "--date-col", "nope"])[0], 2)
 
+    def warnings_for(self, rows, header="ret,turnover", extra=()):
+        with open(self.csv, "w") as fh:
+            fh.write(header + "\n" + "".join(r + "\n" for r in rows))
+        _, out, _ = run_cli(["run", self.csv, "--name", "w", "--ledger", self.led, "--no-log", "--format", "json", *extra])
+        return json.loads(out)
+
+    def test_constant_returns_warn_and_never_pass(self):
+        rep = self.warnings_for(["0.001,0.5"] * 100, extra=["--turnover-col", "turnover"])
+        self.assertTrue(any("meaningless" in w for w in rep["warnings"]))
+        self.assertEqual(rep["verdict"], "NOT PROVEN")
+
+    def test_zero_turnover_and_huge_returns_warn(self):
+        rng = random.Random(10)
+        rows = ["%.4f,0" % rng.gauss(0.5, 2.0) for _ in range(100)]
+        w = " ".join(self.warnings_for(rows, extra=["--turnover-col", "turnover"])["warnings"])
+        self.assertIn("turnover is zero", w)
+        self.assertIn("100% or more", w)
+
+    def test_clean_data_has_no_warnings(self):
+        write_csv(self.csv, 0.001)
+        _, out, _ = run_cli(self.args("c", "--no-log", "--format", "json"))
+        self.assertEqual(json.loads(out)["warnings"], [])
+
     def test_too_short_series_rejected(self):
         write_csv(self.csv, 0.001, n=30)
         code, _, err = run_cli(self.args("a"))

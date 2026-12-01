@@ -147,6 +147,14 @@ class CoreTests(unittest.TestCase):
         self.assertIn("1 trial", out)
         self.assertEqual(run_cli(["ledger", "--ledger", self.led + "x"])[1].strip(), "Ledger %sx is empty." % self.led)
 
+    def test_percent_values_are_divided_by_100(self):
+        with open(self.csv, "w") as fh:
+            fh.write("ret,turnover\n" + "0.1%,0.5\n" * 100)
+        s = core.load(self.csv, "ret", "turnover")
+        self.assertAlmostEqual(s["ret"][0], 0.001)
+        _, out, _ = run_cli(["run", self.csv, "--name", "p", "--turnover-col", "turnover", "--ledger", self.led, "--no-log", "--format", "json"])
+        self.assertAlmostEqual(json.loads(out)["breakeven_cost_bps"], 20.0, places=6)
+
     def test_negative_turnover_rejected(self):
         with open(self.csv, "w") as fh:
             fh.write("ret,turnover\n" + "0.001,-0.5\n" * 60)

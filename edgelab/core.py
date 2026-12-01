@@ -22,14 +22,15 @@ def _column(rows, header, name, path):
         raise ValueError("%s: column %r not found (columns: %s)" % (path, name, ", ".join(header)))
     out = []
     for i, row in enumerate(rows, 2):
-        raw = (row.get(name) or "").strip().rstrip("%")
+        raw = (row.get(name) or "").strip()
+        percent = raw.endswith("%")
         try:
-            v = float(raw)
+            v = float(raw[:-1] if percent else raw)
         except ValueError:
             raise ValueError("%s line %d: %r is not a number in column %r" % (path, i, row.get(name), name))
         if not math.isfinite(v):
             raise ValueError("%s line %d: non-finite value in column %r" % (path, i, name))
-        out.append(v)
+        out.append(v / 100.0 if percent else v)
     return out
 
 

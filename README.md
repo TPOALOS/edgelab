@@ -5,6 +5,8 @@
 ![python](https://img.shields.io/badge/python-3.9%2B-blue)
 ![dependencies](https://img.shields.io/badge/dependencies-none-brightgreen)
 
+<p align="center"><img src="https://raw.githubusercontent.com/TPOALOS/edgelab/main/assets/demo.svg" alt="edgelab: is this trading edge real?" width="100%"></p>
+
 **Is this trading edge real?** Most backtest tools print a return. `edgelab` keeps a **ledger of every variant you try** and then refuses to
 call the best one an edge until it survives four honest questions:
 

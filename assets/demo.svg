@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="793" height="575" viewBox="0 0 793 575" role="img" aria-label="edgelab: is this trading edge real?">
+<title>edgelab: is this trading edge real?</title>
+<rect width="793" height="575" rx="10" fill="#0d1117" stroke="#30363d"/>
+<circle cx="20" cy="18" r="6" fill="#ff5f57"/><circle cx="40" cy="18" r="6" fill="#febc2e"/><circle cx="60" cy="18" r="6" fill="#28c840"/>
+<text x="396" y="22" fill="#8b949e" font-family="ui-sans-serif,-apple-system,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" text-anchor="middle">edgelab: is this trading edge real?</text>
+<g font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="13" xml:space="preserve" style="white-space:pre">
+<text x="18" y="48"><tspan fill="#7ee787">$</tspan><tspan fill="#e6edf3"> edgelab run noise.csv --name sma_cross_20_50 --turnover-col turnover --bench-col bench</tspan></text>
+<text x="18" y="67"><tspan fill="#e6edf3">sma_cross_20_50: 1500 observations, 1050 dev / 450 holdout (split 70%), cost 5.0 bps</tspan></text>
+<text x="18" y="86"></text>
+<text x="18" y="105"><tspan fill="#e6edf3">  Sharpe (annualised)        dev      holdout</tspan></text>
+<text x="18" y="124"><tspan fill="#e6edf3">    gross                   -0.14      0.88</tspan></text>
+<text x="18" y="143"><tspan fill="#e6edf3">    net of costs            -0.53      0.47</tspan></text>
+<text x="18" y="162"><tspan fill="#e6edf3">    buy-and-hold                       -0.36</tspan></text>
+<text x="18" y="181"><tspan fill="#e6edf3">  Breakeven cost             2.0 bps</tspan></text>
+<text x="18" y="200"><tspan fill="#e6edf3">  Trials counted             1  (1 recorded + 0 extra), 1 look(s) at this holdout</tspan></text>
+<text x="18" y="219"></text>
+<text x="18" y="238"><tspan fill="#e6edf3">  [</tspan><tspan fill="#ff7b72">FAIL</tspan><tspan fill="#e6edf3">] Dev Sharpe survives the number of trials (deflated &gt;= 95%)</tspan></text>
+<text x="18" y="257"><tspan fill="#e6edf3">         DSR 13.8% over 1 trial(s), luck level Sharpe 0.00</tspan></text>
+<text x="18" y="276"><tspan fill="#e6edf3">  [</tspan><tspan fill="#ff7b72">FAIL</tspan><tspan fill="#e6edf3">] Holdout is significant after 1 look(s) at it</tspan></text>
+<text x="18" y="295"><tspan fill="#e6edf3">         one-sided p = 0.2631, needs &lt;= 0.0500</tspan></text>
+<text x="18" y="314"><tspan fill="#e6edf3">  [</tspan><tspan fill="#ff7b72">FAIL</tspan><tspan fill="#e6edf3">] Holdout keeps &gt;= 50% of the dev Sharpe</tspan></text>
+<text x="18" y="333"><tspan fill="#e6edf3">         dev Sharpe is not positive (-0.53)</tspan></text>
+<text x="18" y="352"><tspan fill="#e6edf3">  [</tspan><tspan fill="#7ee787">PASS</tspan><tspan fill="#e6edf3">] Holdout beats buy-and-hold</tspan></text>
+<text x="18" y="371"><tspan fill="#e6edf3">         strategy 0.47 vs benchmark -0.36</tspan></text>
+<text x="18" y="390"><tspan fill="#e6edf3">  [</tspan><tspan fill="#ff7b72">FAIL</tspan><tspan fill="#e6edf3">] Edge survives 2x the assumed cost</tspan></text>
+<text x="18" y="409"><tspan fill="#e6edf3">         breakeven cost 2.0 bps vs assumed 5.0 bps</tspan></text>
+<text x="18" y="428"></text>
+<text x="18" y="447"><tspan fill="#e6edf3">Verdict: </tspan><tspan fill="#ff7b72">NOT PROVEN</tspan></text>
+<text x="18" y="466"><tspan fill="#e6edf3">  Not proven real. Fix the </tspan><tspan fill="#ff7b72">FAIL</tspan><tspan fill="#e6edf3"> lines or gather more out-of-sample data before trusting</tspan></text>
+<text x="18" y="485"><tspan fill="#e6edf3">      it.</tspan></text>
+<text x="18" y="504"></text>
+<text x="18" y="523"><tspan fill="#e6edf3">Research tool, not financial advice. Statistics on past data do not guarantee future</tspan></text>
+<text x="18" y="542"><tspan fill="#e6edf3">    results.</tspan></text>
+</g></svg>

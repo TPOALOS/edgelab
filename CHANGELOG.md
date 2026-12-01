@@ -4,6 +4,9 @@
 
 First release.
 
+- Published to PyPI as `edgelab-quant` (the command is still `edgelab`).
+- Packaging: SPDX licence metadata (`license = "MIT"`), which setuptools will require from February 2027.
+
 - `run`: evaluates a strategy CSV on a chronological dev/holdout split and records it in an append-only JSON-lines trial ledger.
 - Counts every distinct variant tried on the same data (plus `--extra-trials` for ones you did not record) and deflates the dev Sharpe for them.
 - Tracks how many strategies have looked at the same holdout and tightens the holdout significance threshold accordingly.

@@ -18,6 +18,8 @@ def build_parser():
     r.add_argument("--ret-col", default="ret", help="gross strategy return per period, as a fraction (default: ret)")
     r.add_argument("--turnover-col", help="fraction of capital traded each period; enables the cost tests")
     r.add_argument("--bench-col", help="buy-and-hold returns for the same periods")
+    r.add_argument("--date-col", help="date or timestamp column used to check that rows run oldest to newest "
+                                      "(default: a column called date, datetime, timestamp or time, if it parses)")
     r.add_argument("--split", type=float, default=0.7, help="chronological dev fraction (default 0.7; the rest is the holdout)")
     r.add_argument("--cost-bps", type=float, default=5.0, help="assumed cost per unit of turnover in basis points (default 5)")
     r.add_argument("--periods-per-year", type=float, default=252.0, help="annualisation (default 252)")
@@ -72,7 +74,7 @@ def cmd_run(a):
         raise ValueError("--cost-bps cannot be negative")
     if a.periods_per_year <= 0:
         raise ValueError("--periods-per-year must be positive")
-    series = core.load(a.file, a.ret_col, a.turnover_col, a.bench_col)
+    series = core.load(a.file, a.ret_col, a.turnover_col, a.bench_col, a.date_col)
     sha = core.sha256_file(a.file)
     prior = ledger.read(a.ledger)
     rep = core.evaluate(series, name=a.name, data_sha=sha, ret_col=a.ret_col, turnover_col=a.turnover_col,

@@ -132,6 +132,51 @@ class CoreTests(unittest.TestCase):
             self.assertEqual(code, 2, bad)
             self.assertIn("edgelab: error:", err)
 
+    def write_dated(self, dates, header="date,ret"):
+        with open(self.csv, "w") as fh:
+            fh.write(header + "\n")
+            for d in dates:
+                fh.write("%s,0.001\n" % d)
+
+    def days(self, n=100):
+        import datetime
+        start = datetime.date(2020, 1, 1)
+        return [(start + datetime.timedelta(days=i)).isoformat() for i in range(n)]
+
+    def test_sorted_dates_accepted(self):
+        self.write_dated(self.days())
+        self.assertNotEqual(run_cli(["run", self.csv, "--name", "a", "--ledger", self.led, "--no-log"])[0], 2)
+
+    def test_reversed_dates_rejected(self):
+        self.write_dated(list(reversed(self.days())))
+        code, _, err = run_cli(["run", self.csv, "--name", "a", "--ledger", self.led, "--no-log"])
+        self.assertEqual(code, 2)
+        self.assertIn("is earlier than", err)
+        self.assertIn("oldest first", err)
+
+    def test_duplicate_dates_rejected(self):
+        d = self.days()
+        d[50] = d[49]
+        self.write_dated(d)
+        code, _, err = run_cli(["run", self.csv, "--name", "a", "--ledger", self.led, "--no-log"])
+        self.assertEqual(code, 2)
+        self.assertIn("line 52 repeats the date of line 51", err)
+
+    def test_timestamps_with_time_zone_and_epochs(self):
+        self.write_dated(["2024-01-01T%02d:00:00Z" % h for h in range(24)] + ["2024-01-02T%02d:00:00+00:00" % h for h in range(24)]
+                         + ["2024-01-03T%02d:00:00+03:00" % h for h in range(3, 24)] + ["2024-01-04T00:30:00+03:00"], header="timestamp,ret")
+        self.assertNotEqual(run_cli(["run", self.csv, "--name", "a", "--ledger", self.led, "--no-log"])[0], 2)
+        self.write_dated([1700000000 + 60 * i for i in range(100)], header="time,ret")
+        self.assertNotEqual(run_cli(["run", self.csv, "--name", "a", "--ledger", self.led, "--no-log"])[0], 2)
+
+    def test_unparseable_auto_date_column_is_skipped_but_explicit_is_an_error(self):
+        self.write_dated(["day %d" % i for i in range(100)])
+        self.assertNotEqual(run_cli(["run", self.csv, "--name", "a", "--ledger", self.led, "--no-log"])[0], 2)
+        code, _, err = run_cli(["run", self.csv, "--name", "a", "--ledger", self.led, "--no-log", "--date-col", "date"])
+        self.assertEqual(code, 2)
+        self.assertIn("is not a date", err)
+        self.assertEqual(run_cli(["run", self.csv, "--name", "a", "--ledger", self.led, "--no-log", "--date-col", "nope"])[0], 2)
+
     def test_too_short_series_rejected(self):
         write_csv(self.csv, 0.001, n=30)
         code, _, err = run_cli(self.args("a"))

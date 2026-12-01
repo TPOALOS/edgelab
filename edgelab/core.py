@@ -1,5 +1,6 @@
 """Load a strategy CSV, split it, and decide whether the edge survives the checks."""
 import csv
+import datetime
 import hashlib
 import math
 import time
@@ -34,14 +35,62 @@ def _column(rows, header, name, path):
     return out
 
 
-def load(path, ret_col, turnover_col=None, bench_col=None):
-    """Read returns (and optional turnover / benchmark) as float lists. Row order is time order."""
+DATE_COLUMNS = ("date", "datetime", "timestamp", "time")
+
+
+def _parse_time(raw):
+    s = (raw or "").strip()
+    try:
+        return float(s)
+    except ValueError:
+        pass
+    if s.endswith("Z"):
+        s = s[:-1] + "+00:00"
+    t = datetime.datetime.fromisoformat(s)
+    if t.tzinfo is not None:
+        t = t.astimezone(datetime.timezone.utc).replace(tzinfo=None)
+    return (t - datetime.datetime(1970, 1, 1)).total_seconds()
+
+
+def check_time_order(rows, header, path, date_col=None):
+    """Make sure rows run oldest to newest, because the holdout is the last part of the file.
+
+    With an explicit date_col every value must parse. Without one, a column called date, datetime, timestamp or time is
+    checked when all of its values parse; otherwise the check is skipped. Returns the column checked, or None.
+    """
+    explicit = date_col is not None
+    if not explicit:
+        low = {h.strip().lower(): h for h in header}
+        date_col = next((low[n] for n in DATE_COLUMNS if n in low), None)
+        if date_col is None:
+            return None
+    elif date_col not in header:
+        raise ValueError("%s: date column %r not found (columns: %s)" % (path, date_col, ", ".join(header)))
+    times = []
+    for i, row in enumerate(rows, 2):
+        try:
+            times.append(_parse_time(row.get(date_col)))
+        except (ValueError, TypeError):
+            if explicit:
+                raise ValueError("%s line %d: %r in column %r is not a date or a number" % (path, i, row.get(date_col), date_col))
+            return None
+    for i in range(1, len(times)):
+        if times[i] <= times[i - 1]:
+            what = "repeats the date of" if times[i] == times[i - 1] else "is earlier than"
+            raise ValueError("%s line %d %s line %d (column %r). Sort the file oldest first: the holdout must be the most "
+                             "recent data." % (path, i + 2, what, i + 1, date_col))
+    return date_col
+
+
+def load(path, ret_col, turnover_col=None, bench_col=None, date_col=None):
+    """Read returns (and optional turnover / benchmark) as float lists. Row order must be time order."""
     with open(path, newline="", encoding="utf-8-sig") as fh:
         reader = csv.DictReader(fh)
         header = reader.fieldnames or []
         rows = list(reader)
     if not rows:
         raise ValueError("%s: no data rows" % path)
+    check_time_order(rows, header, path, date_col)
     series = {"ret": _column(rows, header, ret_col, path)}
     if turnover_col:
         series["turnover"] = _column(rows, header, turnover_col, path)

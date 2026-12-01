@@ -66,6 +66,12 @@ def render(rep):
 
 
 def cmd_run(a):
+    if a.extra_trials < 0:
+        raise ValueError("--extra-trials cannot be negative")
+    if a.cost_bps < 0:
+        raise ValueError("--cost-bps cannot be negative")
+    if a.periods_per_year <= 0:
+        raise ValueError("--periods-per-year must be positive")
     series = core.load(a.file, a.ret_col, a.turnover_col, a.bench_col)
     sha = core.sha256_file(a.file)
     prior = ledger.read(a.ledger)

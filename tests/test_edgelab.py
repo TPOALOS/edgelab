@@ -125,6 +125,13 @@ class CoreTests(unittest.TestCase):
             fh.write("ret\n0.01\nabc\n")
         self.assertEqual(run_cli(["run", self.csv, "--name", "a", "--ledger", self.led])[0], 2)
 
+    def test_bad_numeric_options_rejected(self):
+        write_csv(self.csv, 0.001)
+        for bad in (["--extra-trials", "-1"], ["--cost-bps", "-2"], ["--periods-per-year", "0"], ["--periods-per-year", "-252"]):
+            code, _, err = run_cli(self.args("a", "--no-log", *bad))
+            self.assertEqual(code, 2, bad)
+            self.assertIn("edgelab: error:", err)
+
     def test_too_short_series_rejected(self):
         write_csv(self.csv, 0.001, n=30)
         code, _, err = run_cli(self.args("a"))

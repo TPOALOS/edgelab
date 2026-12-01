@@ -84,4 +84,6 @@ Net return = gross return - turnover x cost. A trial is identified by (name, dat
 python3 -m unittest -v
 ```
 
+**More tools by [TPOALOS](https://github.com/TPOALOS):** [hostguard](https://github.com/TPOALOS/hostguard) · [detectlite](https://github.com/TPOALOS/detectlite) · [backtestlint](https://github.com/TPOALOS/backtestlint) · [riskmetrics](https://github.com/TPOALOS/riskmetrics) · [toolbox](https://github.com/TPOALOS/toolbox)
+
 MIT licensed.

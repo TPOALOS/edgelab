@@ -220,6 +220,33 @@ class CoreTests(unittest.TestCase):
         self.assertEqual(code, 2)
         self.assertIn("at least", err)
 
+    def test_changing_the_split_counts_as_another_trial_and_look(self):
+        write_csv(self.csv, 0.001)
+        run_cli(self.args("a"))
+        _, out, _ = run_cli(self.args("a", "--split", "0.6", "--format", "json"))
+        rep = json.loads(out)
+        self.assertEqual((rep["trials_tracked"], rep["holdout_looks"]), (2, 2))
+
+    def test_json_is_valid_when_breakeven_is_infinite(self):
+        write_csv(self.csv, 0.001, turnover=0.0)
+        _, out, _ = run_cli(self.args("a", "--no-log", "--format", "json"))
+
+        def reject(c):
+            raise AssertionError(c)
+        rep = json.loads(out, parse_constant=reject)
+        self.assertTrue(rep["breakeven_never"])
+        self.assertIsNone(rep["breakeven_cost_bps"])
+
+    def test_ledger_line_that_is_not_a_trial(self):
+        write_csv(self.csv, 0.001)
+        for text in ('{"name": "x"}', "[1]", "3"):
+            with open(self.led, "w") as fh:
+                fh.write(text + "\n")
+            for argv in (self.args("a"), ["ledger", "--ledger", self.led]):
+                code, _, err = run_cli(argv)
+                self.assertEqual(code, 2)
+                self.assertIn("not an edgelab trial", err)
+
     def test_corrupt_ledger_reported(self):
         write_csv(self.csv, 0.001)
         with open(self.led, "w") as fh:

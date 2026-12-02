@@ -74,7 +74,7 @@ python3 -m edgelab ledger [--ledger edgelab.jsonl] [--format json]
 | Buy-and-hold | holdout net Sharpe above the benchmark's (skipped without `--bench-col`) |
 | Cost stress | closed-form breakeven cost (mean return / mean turnover) >= 2x the assumed cost (skipped without `--turnover-col`) |
 
-Net return = gross return - turnover x cost. A trial is identified by (name, data file hash, split, columns), so editing the data starts a new pool.
+Net return = gross return - turnover x cost. A trial is identified by (name, data file hash, split, columns), so editing the data starts a new pool. Trying another `--split` on the same file counts as another trial and another look at the holdout.
 
 ## Limits
 

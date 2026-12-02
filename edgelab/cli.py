@@ -91,7 +91,11 @@ def cmd_run(a):
         logged = True
     rep["logged"] = logged
     if a.format == "json":
-        print(json.dumps(rep, indent=2, default=lambda o: None))
+        never = rep["breakeven_cost_bps"] is not None and math.isinf(rep["breakeven_cost_bps"])
+        rep["breakeven_never"] = never              # JSON has no infinity
+        if never:
+            rep["breakeven_cost_bps"] = None
+        print(json.dumps(rep, indent=2, allow_nan=False))
     else:
         print(render(rep))
         print("")

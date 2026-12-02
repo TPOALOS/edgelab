@@ -2,6 +2,8 @@
 import json
 import os
 
+REQUIRED = ("name", "data_sha256", "split", "ret_col", "dev_pp_sharpe", "dev_sharpe_net", "holdout_sharpe_net", "cost_bps", "time")
+
 
 def read(path):
     """Return the ledger entries (a missing file is an empty ledger). Corrupt lines are reported, not skipped silently."""
@@ -14,9 +16,13 @@ def read(path):
             if not line:
                 continue
             try:
-                out.append(json.loads(line))
+                entry = json.loads(line)
             except json.JSONDecodeError as exc:
                 raise ValueError("%s line %d is not valid JSON: %s" % (path, n, exc))
+            missing = [k for k in REQUIRED if not isinstance(entry, dict) or k not in entry]
+            if missing:
+                raise ValueError("%s line %d is not an edgelab trial (missing: %s)" % (path, n, ", ".join(missing)))
+            out.append(entry)
     return out
 
 

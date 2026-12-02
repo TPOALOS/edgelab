@@ -2,6 +2,9 @@
 
 ## 1.1.0
 
+- Fix: re-running with a different `--split` reset the trial count and the holdout looks; every split of the same file now counts.
+- Fix: `--format json` printed `Infinity` (not valid JSON) for a strategy without turnover; it is now `null` with `breakeven_never: true`.
+- A ledger line that is not a trial is reported with its line number instead of a traceback.
 - Fix: values written as percentages (`0.1%`) were read a hundred times too large.
 - Rows must run oldest to newest: a `date`/`datetime`/`timestamp`/`time` column (or `--date-col`) is checked, because a file sorted newest first silently made the oldest data the holdout.
 - The holdout p-value now adjusts for skewness and fat tails (Probabilistic Sharpe Ratio), like the deflated Sharpe already did.
@@ -12,7 +15,7 @@
 
 First release.
 
-- Published to PyPI as `edgelab-quant` (the command is still `edgelab`).
+- Package name `edgelab-quant` (the command is still `edgelab`).
 - Packaging: SPDX licence metadata (`license = "MIT"`), which setuptools will require from February 2027.
 
 - `run`: evaluates a strategy CSV on a chronological dev/holdout split and records it in an append-only JSON-lines trial ledger.

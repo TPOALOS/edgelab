@@ -139,7 +139,8 @@ def evaluate(series, *, name, data_sha, ret_col, turnover_col, bench_col, split,
         "time": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
     }
 
-    same_data = [e for e in prior_entries if e["data_sha256"] == data_sha and e["split"] == split]
+    # every split of the same file counts: moving the split is another try, and the holdouts overlap
+    same_data = [e for e in prior_entries if e["data_sha256"] == data_sha]
     key = ledger.trial_key(entry)
     is_new = all(ledger.trial_key(e) != key for e in same_data)
     pool = same_data + ([entry] if is_new else [])
